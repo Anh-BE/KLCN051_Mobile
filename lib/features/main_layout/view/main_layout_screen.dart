@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/localization/app_language_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../auth/model/user_model.dart';
 import '../../profile/view/profile_view.dart';
 import '../../student/view/student_home_view.dart';
@@ -28,66 +29,17 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
     // Khởi tạo kết nối SignalR thông báo realtime
     NotificationService().initSignalR();
 
-    // Lắng nghe thông báo nổi In-App khi đang lướt app
+    // Lắng nghe thông báo nổi In-App ở phía trên màn hình
     NotificationService().onNotificationReceived = (notif) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.only(top: 8, left: 16, right: 16, bottom: 20),
-          backgroundColor: const Color(0xFF0F172A),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          content: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0072E8).withValues(alpha: 0.2),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.notifications_active_rounded,
-                  color: Color(0xFF38BDF8),
-                  size: 18,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      notif.title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 13,
-                      ),
-                    ),
-                    if (notif.message.isNotEmpty)
-                      Text(
-                        notif.message,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF94A3B8),
-                          fontSize: 12,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          action: SnackBarAction(
-            label: 'Xem',
-            textColor: const Color(0xFF38BDF8),
-            onPressed: () => NotificationBottomSheet.show(context),
-          ),
-          duration: const Duration(seconds: 4),
-        ),
+      AppToast.showInfo(
+        context,
+        notif.message.isNotEmpty ? notif.message : 'Bạn có thông báo mới',
+        title: notif.title,
+        style: ToastStyle.dynamicIslandDark,
+        duration: const Duration(seconds: 4),
+        actionLabel: 'Xem',
+        onAction: () => NotificationBottomSheet.show(context),
       );
     };
   }

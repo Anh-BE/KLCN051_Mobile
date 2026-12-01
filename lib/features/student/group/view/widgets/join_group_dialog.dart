@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../../core/localization/app_language_service.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../model/student_group_model.dart';
@@ -102,6 +103,10 @@ class _JoinGroupDialogState extends State<JoinGroupDialog> {
                 controller: _noteController,
                 maxLines: 3,
                 autofocus: false,
+                keyboardType: TextInputType.visiblePassword,
+                autocorrect: false,
+                enableSuggestions: false,
+                onTap: () => SystemChannels.textInput.invokeMethod('TextInput.show'),
                 style: TextStyle(fontSize: 13, color: colors.textPrimary),
                 decoration: InputDecoration(
                   hintText: tr('join_request_note_hint'),

@@ -44,7 +44,7 @@ class AppToast {
   static void showError(
     BuildContext context,
     String message, {
-    String title = 'Đăng nhập thất bại',
+    String title = 'Thông báo lỗi',
     Duration duration = const Duration(milliseconds: 3800),
     ToastStyle style = ToastStyle.frostedLight,
   }) {
@@ -65,6 +65,8 @@ class AppToast {
     String title = 'Thông báo',
     Duration duration = const Duration(milliseconds: 3000),
     ToastStyle style = ToastStyle.frostedLight,
+    String? actionLabel,
+    VoidCallback? onAction,
   }) {
     show(
       context,
@@ -73,6 +75,8 @@ class AppToast {
       type: ToastType.info,
       duration: duration,
       style: style,
+      actionLabel: actionLabel,
+      onAction: onAction,
     );
   }
 
@@ -102,6 +106,8 @@ class AppToast {
     ToastType type = ToastType.info,
     Duration duration = const Duration(milliseconds: 3200),
     ToastStyle style = ToastStyle.frostedLight,
+    String? actionLabel,
+    VoidCallback? onAction,
   }) {
     dismissImmediate();
 
@@ -121,6 +127,8 @@ class AppToast {
           type: type,
           style: effectiveStyle,
           duration: duration,
+          actionLabel: actionLabel,
+          onAction: onAction,
           onDismiss: () => dismiss(),
           onCreated: (state) {
             _currentState = state;
@@ -162,6 +170,8 @@ class _AppToastWidget extends StatefulWidget {
   final ToastType type;
   final ToastStyle style;
   final Duration duration;
+  final String? actionLabel;
+  final VoidCallback? onAction;
   final VoidCallback onDismiss;
   final ValueChanged<_AppToastWidgetState> onCreated;
 
@@ -171,6 +181,8 @@ class _AppToastWidget extends StatefulWidget {
     required this.type,
     required this.style,
     required this.duration,
+    this.actionLabel,
+    this.onAction,
     required this.onDismiss,
     required this.onCreated,
   });
@@ -406,6 +418,35 @@ class _AppToastWidgetState extends State<_AppToastWidget>
                                     ),
                                   ),
                                   const SizedBox(width: 8),
+
+                                  if (widget.actionLabel != null &&
+                                      widget.onAction != null) ...[
+                                    TextButton(
+                                      onPressed: () {
+                                        final callback = widget.onAction;
+                                        widget.onDismiss();
+                                        callback?.call();
+                                      },
+                                      style: TextButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
+                                        ),
+                                        minimumSize: Size.zero,
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      child: Text(
+                                        widget.actionLabel!,
+                                        style: const TextStyle(
+                                          color: Color(0xFF38BDF8),
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                  ],
 
                                   // Nút đóng nhanh tối giản
                                   Material(

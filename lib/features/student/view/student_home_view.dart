@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/localization/app_language_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/storage_service.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../auth/model/user_model.dart';
 import '../../notification/logic/notification_service.dart';
 import '../../notification/view/notification_bell_button.dart';
@@ -10,7 +11,6 @@ import '../group/view/student_group_list_screen.dart';
 import '../group/view/student_manage_group_screen.dart';
 import '../model/registration_period_model.dart';
 import '../topic/view/student_topic_list_screen.dart';
-import 'student_dashboard_screen.dart';
 import 'widgets/period_selection_dialog.dart';
 
 class StudentHomeView extends StatefulWidget {
@@ -248,120 +248,6 @@ class _StudentHomeViewState extends State<StudentHomeView> {
                             ),
                           ),
                         ],
-                      ),
-
-                      const SizedBox(height: 16),
-
-                      // MỤC "DASHBOARD" VÀO XEM CHI TIẾT
-                      InkWell(
-                        borderRadius: BorderRadius.circular(20),
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => StudentDashboardScreen(user: user),
-                            ),
-                          );
-                        },
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: colors.isDark
-                                  ? [const Color(0xFF1E3A8A), const Color(0xFF1D4ED8)]
-                                  : [const Color(0xFFEFF6FF), const Color(0xFFDBEAFE)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: colors.isDark ? const Color(0xFF2563EB) : const Color(0xFF93C5FD),
-                              width: 1.2,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF0072E8).withValues(alpha: colors.isDark ? 0.3 : 0.08),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 46,
-                                height: 46,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF0072E8),
-                                  borderRadius: BorderRadius.circular(14),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFF0072E8).withValues(alpha: 0.3),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
-                                ),
-                                child: const Icon(
-                                  Icons.insights_rounded,
-                                  color: Colors.white,
-                                  size: 24,
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Text(
-                                          'DASHBOARD',
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w800,
-                                            color: colors.isDark ? Colors.white : const Color(0xFF1E3A8A),
-                                            letterSpacing: 0.3,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFF10B981),
-                                            borderRadius: BorderRadius.circular(6),
-                                          ),
-                                          child: const Text(
-                                            'Xem chi tiết',
-                                            style: TextStyle(
-                                              fontSize: 9.5,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      'Biểu đồ Donut, hạn nộp & tiến độ báo cáo tuần',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: colors.isDark ? Colors.white70 : const Color(0xFF2563EB),
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                color: Color(0xFF0072E8),
-                                size: 16,
-                              ),
-                            ],
-                          ),
-                        ),
                       ),
 
                       const SizedBox(height: 18),
@@ -629,29 +515,9 @@ class _StudentHomeViewState extends State<StudentHomeView> {
           setState(() {
             _currentSelectedPeriod = selectedPeriod;
           });
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              behavior: SnackBarBehavior.floating,
-              backgroundColor: const Color(0xFF0A58CA),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              content: Row(
-                children: [
-                  const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Đã vào không gian: ${selectedPeriod.periodName}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13.5,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              duration: const Duration(seconds: 3),
-            ),
+          AppToast.showSuccess(
+            context,
+            'Đã vào không gian: ${selectedPeriod.periodName}',
           );
         }
       },
@@ -681,6 +547,9 @@ class _StudentHomeViewState extends State<StudentHomeView> {
         n.category == 'group_invite' ||
         n.category == 'group_request' ||
         n.category == 'student' ||
+        n.category == 'damoi' ||
+        n.category == 'nhom' ||
+        n.category == 'sinhvien' ||
         n.type == 'warning' ||
         n.type == 'danger' ||
         title.contains('lời mời') ||

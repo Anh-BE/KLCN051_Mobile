@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../../core/localization/app_language_service.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../model/student_group_model.dart';
@@ -6,10 +7,10 @@ import '../../model/student_group_model.dart';
 /// Form tạo nhóm mới khi sinh viên chưa gia nhập nhóm nào
 class StudentCreateGroupForm extends StatelessWidget {
   final TextEditingController groupNameController;
-  final TextEditingController phoneController;
-  final String selectedMajor;
-  final List<String> majors;
-  final ValueChanged<String?> onMajorChanged;
+  final TextEditingController? phoneController;
+  final String? selectedMajor;
+  final List<String>? majors;
+  final ValueChanged<String?>? onMajorChanged;
   final bool isSubmitting;
   final VoidCallback onSubmit;
   final List<StudentInvitationModel> invitations;
@@ -19,10 +20,10 @@ class StudentCreateGroupForm extends StatelessWidget {
   const StudentCreateGroupForm({
     super.key,
     required this.groupNameController,
-    required this.phoneController,
-    required this.selectedMajor,
-    required this.majors,
-    required this.onMajorChanged,
+    this.phoneController,
+    this.selectedMajor,
+    this.majors,
+    this.onMajorChanged,
     required this.isSubmitting,
     required this.onSubmit,
     this.invitations = const [],
@@ -111,6 +112,10 @@ class StudentCreateGroupForm extends StatelessWidget {
                 const SizedBox(height: 6),
                 TextField(
                   controller: groupNameController,
+                  keyboardType: TextInputType.visiblePassword,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  onTap: () => SystemChannels.textInput.invokeMethod('TextInput.show'),
                   style: TextStyle(fontSize: 13.5, color: colors.textPrimary),
                   decoration: InputDecoration(
                     hintText: tr('group_name_hint'),
@@ -131,75 +136,7 @@ class StudentCreateGroupForm extends StatelessWidget {
 
                 const SizedBox(height: 16),
 
-                // 2. Chuyên ngành
-                Text(
-                  tr('group_major_select'),
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: colors.textPrimary),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: colors.inputBg,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: colors.cardBorder),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: selectedMajor,
-                      isExpanded: true,
-                      dropdownColor: colors.cardBg,
-                      icon: Icon(Icons.keyboard_arrow_down_rounded, color: colors.textSecondary),
-                      items: majors.map((m) {
-                        return DropdownMenuItem(
-                          value: m,
-                          child: Text(
-                            m,
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
-                              color: colors.textPrimary,
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: onMajorChanged,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                // 3. Số điện thoại Trưởng nhóm
-                Text(
-                  tr('leader_phone_label'),
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: colors.textPrimary),
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: phoneController,
-                  keyboardType: TextInputType.phone,
-                  style: TextStyle(fontSize: 13.5, color: colors.textPrimary),
-                  decoration: InputDecoration(
-                    hintText: tr('leader_phone_hint'),
-                    hintStyle: TextStyle(color: colors.textMuted, fontSize: 13),
-                    filled: true,
-                    fillColor: colors.inputBg,
-                    prefixIcon: const Icon(Icons.phone_rounded, size: 20, color: Color(0xFF0084FF)),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: colors.cardBorder),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: colors.cardBorder),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                // 4. Thông tin quy định nhóm
+                // 2. Thông tin quy định nhóm
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(

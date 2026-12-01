@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/localization/app_language_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/huit_loading.dart';
 import '../../../auth/model/user_model.dart';
 import '../../group/logic/student_group_service.dart';
@@ -209,9 +210,10 @@ class _StudentTopicListScreenState extends State<StudentTopicListScreen> {
       return;
     }
 
-    if (_myGroup != null && topic.maxStudents > 0 && memberCount > topic.maxStudents) {
+    final maxAllowed = topic.maxStudents;
+    if (_myGroup != null && maxAllowed != null && maxAllowed > 0 && memberCount > maxAllowed) {
       _showRegistrationErrorDialog(
-        'Nhóm "${_myGroup!.name}" hiện có $memberCount thành viên, vượt quá giới hạn tối đa của đề tài (${topic.maxStudents} sinh viên).\n\nVui lòng chọn đề tài khác phù hợp với số lượng thành viên trong nhóm.',
+        'Nhóm "${_myGroup!.name}" hiện có $memberCount thành viên, vượt quá giới hạn tối đa của đề tài ($maxAllowed sinh viên).\n\nVui lòng chọn đề tài khác phù hợp với số lượng thành viên trong nhóm.',
       );
       return;
     }
@@ -315,14 +317,11 @@ class _StudentTopicListScreenState extends State<StudentTopicListScreen> {
   }
 
   void _showSnackBar(String msg, {bool isError = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(msg, style: const TextStyle(fontWeight: FontWeight.w600)),
-        backgroundColor: isError ? const Color(0xFFEF4444) : _primaryBlue,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-    );
+    if (isError) {
+      AppToast.showError(context, msg);
+    } else {
+      AppToast.showSuccess(context, msg);
+    }
   }
 
   @override

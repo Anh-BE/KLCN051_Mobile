@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../../../core/constants/api_endpoints.dart';
+import '../../../core/constants/app_statuses.dart';
 import '../../../core/utils/storage_service.dart';
 import '../../student/group/logic/student_group_service.dart';
 import '../../lecturer/topic/logic/lecturer_topic_service.dart';
@@ -87,10 +88,7 @@ class DashboardService {
       final theses = await LecturerTopicService().getTheses(periodId: periodId);
       final totalProposed = theses.length;
       final approvedCount = theses.where((t) => t.isApproved).length;
-      final needsRevisionCount = theses.where((t) {
-        final st = t.status.toLowerCase();
-        return st.contains('chinhsua') || st.contains('revision') || st.contains('yeucau');
-      }).length;
+      final needsRevisionCount = theses.where((t) => t.isNeedsRevision).length;
       final rejectedCount = theses.where((t) => t.isRejected).length;
       final supervisedThesesCount = theses.where((t) => t.hasGroup).length;
       final supervisedGroupsCount = theses.fold<int>(0, (sum, t) => sum + t.registeredGroups.length);
@@ -277,12 +275,10 @@ class DashboardService {
 
         final totalTheses = deptTopics.length;
         final approvedTheses = deptTopics.where((t) {
-          final s = t.status.toLowerCase();
-          return s == 'approved' || s == 'open' || s == 'available' || s == 'registered';
+          return AppStatuses.isApproved(t.status) || AppStatuses.isOpen(t.status) || t.status.toLowerCase() == 'registered';
         }).length;
         final pendingTheses = deptTopics.where((t) {
-          final s = t.status.toLowerCase();
-          return s.contains('pending') || s.contains('chờ') || s.contains('wait');
+          return AppStatuses.isPending(t.status);
         }).length;
 
         final studentCount = deptTopics.fold<int>(0, (sum, t) => sum + t.currentStudents);

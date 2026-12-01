@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/localization/app_language_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/huit_loading.dart';
 import '../../../auth/model/user_model.dart';
 import '../logic/student_group_service.dart';
@@ -38,26 +39,15 @@ class _StudentManageGroupScreenState extends State<StudentManageGroupScreen> {
 
   bool get _isLeader => _myGroup != null && _myGroup!.isUserLeader(widget.user);
 
-  // Controllers cho Form Tạo nhóm
+  // Controller cho Form Tạo nhóm
   final TextEditingController _groupNameController = TextEditingController();
-  final TextEditingController _phoneController = TextEditingController();
-  String _selectedMajor = 'Công nghệ phần mềm';
   bool _isSubmitting = false;
   bool _isProcessingAction = false;
-
-  final List<String> _majors = [
-    'Công nghệ phần mềm',
-    'Hệ thống thông tin',
-    'Mạng máy tính & TT',
-    'An toàn thông tin',
-    'Khoa học dữ liệu',
-  ];
 
   @override
   void initState() {
     super.initState();
     _selectedTab = widget.initialTab;
-    _phoneController.text = widget.user.phoneNumber ?? '';
     _loadGroupData();
   }
 
@@ -104,15 +94,10 @@ class _StudentManageGroupScreenState extends State<StudentManageGroupScreen> {
 
   // Xử lý tạo nhóm mới
   Future<void> _handleCreateGroup() async {
-    final name = _groupNameController.text.trim();
-    final phone = _phoneController.text.trim();
+    final groupName = _groupNameController.text.trim();
 
-    if (name.isEmpty) {
+    if (groupName.isEmpty) {
       _showSnackBar('Vui lòng nhập Tên nhóm khóa luận!', isError: true);
-      return;
-    }
-    if (phone.isEmpty) {
-      _showSnackBar('Vui lòng nhập Số điện thoại liên lạc!', isError: true);
       return;
     }
 
@@ -122,9 +107,7 @@ class _StudentManageGroupScreenState extends State<StudentManageGroupScreen> {
 
     try {
       final newGroup = await _groupService.createGroup(
-        name: name,
-        major: _selectedMajor,
-        phone: phone,
+        name: groupName,
         user: widget.user,
       );
 
@@ -280,32 +263,11 @@ class _StudentManageGroupScreenState extends State<StudentManageGroupScreen> {
   }
 
   void _showSnackBar(String message, {required bool isError}) {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            Icon(
-              isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
-              color: Colors.white,
-              size: 22,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                message,
-                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: isError ? const Color(0xFFEF4444) : const Color(0xFF10B981),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        duration: const Duration(seconds: 3),
-      ),
-    );
+    if (isError) {
+      AppToast.showError(context, message);
+    } else {
+      AppToast.showSuccess(context, message);
+    }
   }
 
   @override
@@ -451,16 +413,6 @@ class _StudentManageGroupScreenState extends State<StudentManageGroupScreen> {
                 )
               : StudentCreateGroupForm(
                   groupNameController: _groupNameController,
-                  phoneController: _phoneController,
-                  selectedMajor: _selectedMajor,
-                  majors: _majors,
-                  onMajorChanged: (val) {
-                    if (val != null) {
-                      setState(() {
-                        _selectedMajor = val;
-                      });
-                    }
-                  },
                   isSubmitting: _isSubmitting,
                   onSubmit: _handleCreateGroup,
                 ),

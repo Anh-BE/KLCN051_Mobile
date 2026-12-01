@@ -1,3 +1,5 @@
+import '../../../core/constants/app_statuses.dart';
+
 class RegistrationPeriodModel {
   final int periodId;
   final String periodCode;
@@ -5,6 +7,7 @@ class RegistrationPeriodModel {
   final String semester;
   final String academicYear;
   final String degreeType;
+  final String? status;
   final DateTime? startDate;
   final DateTime? endDate;
   final String? thesisTitle;
@@ -12,6 +15,7 @@ class RegistrationPeriodModel {
   final String? groupName;
   final int currentWeek;
   final int totalWeeks;
+  final int? maxStudentsPerGroup;
 
   RegistrationPeriodModel({
     required this.periodId,
@@ -20,6 +24,7 @@ class RegistrationPeriodModel {
     required this.semester,
     required this.academicYear,
     required this.degreeType,
+    this.status,
     this.startDate,
     this.endDate,
     this.thesisTitle,
@@ -27,33 +32,74 @@ class RegistrationPeriodModel {
     this.groupName,
     this.currentWeek = 1,
     this.totalWeeks = 12,
+    this.maxStudentsPerGroup,
   });
 
   factory RegistrationPeriodModel.fromJson(Map<String, dynamic> json) {
-    final rawPeriodId = json['periodId'] ?? json['PeriodId'] ?? json['id'] ?? 0;
+    final rawPeriodId = json['periodId'] ??
+        json['PeriodId'] ??
+        json['maDot'] ??
+        json['MaDot'] ??
+        json['id'] ??
+        0;
     final int parsedPeriodId = rawPeriodId is int
         ? rawPeriodId
         : int.tryParse(rawPeriodId.toString()) ?? 0;
 
-    final String rawPeriodCode = (json['periodCode'] ?? json['PeriodCode'] ?? '').toString();
-    final String rawPeriodName = (json['periodName'] ?? json['PeriodName'] ?? '').toString();
-    final String rawSemester = (json['semester'] ?? json['Semester'] ?? '').toString();
-    final String rawAcademicYear = (json['academicYear'] ?? json['AcademicYear'] ?? '').toString();
-    final String rawDegreeType = (json['degreeType'] ?? json['DegreeType'] ?? 'Bachelor').toString();
+    final String rawPeriodCode = (json['periodCode'] ??
+            json['PeriodCode'] ??
+            json['maSoDot'] ??
+            json['MaSoDot'] ??
+            json['maDot'] ??
+            '')
+        .toString();
+    final String rawPeriodName = (json['periodName'] ??
+            json['PeriodName'] ??
+            json['tenDot'] ??
+            json['TenDot'] ??
+            '')
+        .toString();
+    final String rawSemester = (json['semester'] ??
+            json['Semester'] ??
+            json['hocKy'] ??
+            json['HocKy'] ??
+            '')
+        .toString();
+    final String rawAcademicYear = (json['academicYear'] ??
+            json['AcademicYear'] ??
+            json['namHoc'] ??
+            json['NamHoc'] ??
+            '')
+        .toString();
+    final String rawDegreeType = (json['degreeType'] ??
+            json['DegreeType'] ??
+            json['heDaoTao'] ??
+            json['HeDaoTao'] ??
+            json['loaiHinhDaoTao'] ??
+            'Bachelor')
+        .toString();
+    final String? rawStatus = (json['status'] ??
+            json['Status'] ??
+            json['trangThai'] ??
+            json['TrangThai'])
+        ?.toString();
 
     DateTime? parsedStartDate;
-    final rawStart = json['startDate'] ?? json['StartDate'];
+    final rawStart = json['startDate'] ?? json['StartDate'] ?? json['ngayBatDau'] ?? json['NgayBatDau'];
     if (rawStart != null) {
       parsedStartDate = DateTime.tryParse(rawStart.toString());
     }
 
     DateTime? parsedEndDate;
-    final rawEnd = json['endDate'] ?? json['EndDate'];
+    final rawEnd = json['endDate'] ?? json['EndDate'] ?? json['ngayKetThuc'] ?? json['NgayKetThuc'];
     if (rawEnd != null) {
       parsedEndDate = DateTime.tryParse(rawEnd.toString());
     }
 
-    final rawTotalWeeks = json['executionDurationWeeks'] ?? json['totalWeeks'] ?? 12;
+    final rawTotalWeeks = json['executionDurationWeeks'] ??
+        json['totalWeeks'] ??
+        json['soTuanThucHien'] ??
+        12;
     final int totalWeeksParsed = rawTotalWeeks is int
         ? rawTotalWeeks
         : int.tryParse(rawTotalWeeks.toString()) ?? 12;
@@ -73,6 +119,22 @@ class RegistrationPeriodModel {
       computedWeek = totalWeeksParsed;
     }
 
+    final rawMaxStudents = json['maxStudentsPerGroup'] ??
+        json['MaxStudentsPerGroup'] ??
+        json['soLuongSinhVienToiDa'] ??
+        json['maxStudentsAllowed'];
+    final int? parsedMaxStudents = rawMaxStudents != null
+        ? (rawMaxStudents is int ? rawMaxStudents : int.tryParse(rawMaxStudents.toString()))
+        : null;
+
+    final tTitle = json['thesisTitle'] ?? json['ThesisTitle'] ?? json['tenDeTai'] ?? json['TenDeTai'];
+    final supName = json['supervisorName'] ??
+        json['SupervisorName'] ??
+        json['tenGiangVien'] ??
+        json['TenGiangVien'] ??
+        json['giangVienHuongDan'];
+    final gName = json['groupName'] ?? json['GroupName'] ?? json['tenNhom'] ?? json['TenNhom'];
+
     return RegistrationPeriodModel(
       periodId: parsedPeriodId,
       periodCode: rawPeriodCode,
@@ -80,25 +142,39 @@ class RegistrationPeriodModel {
       semester: rawSemester,
       academicYear: rawAcademicYear,
       degreeType: rawDegreeType,
+      status: rawStatus,
       startDate: parsedStartDate,
       endDate: parsedEndDate,
-      thesisTitle: (json['thesisTitle'] ?? json['ThesisTitle'])?.toString(),
-      supervisorName: (json['supervisorName'] ?? json['SupervisorName'])?.toString(),
-      groupName: (json['groupName'] ?? json['GroupName'])?.toString(),
+      thesisTitle: tTitle?.toString(),
+      supervisorName: supName?.toString(),
+      groupName: gName?.toString(),
       currentWeek: computedWeek,
       totalWeeks: totalWeeksParsed,
+      maxStudentsPerGroup: parsedMaxStudents,
     );
+  }
+
+  /// Trạng thái đợt đang mở ('DangMo' / 'Open' / 'Active')
+  bool get isOpen => AppStatuses.isOpen(status);
+
+  /// Trạng thái đợt đã đóng ('DaDong' / 'Closed')
+  bool get isClosed => AppStatuses.isClosed(status);
+
+  /// Trạng thái đợt sắp diễn ra ('SapDienRa' / 'Upcoming')
+  bool get isUpcoming => AppStatuses.isUpcoming(status);
+
+  /// Trạng thái bản nháp ('BanNhap' / 'Draft')
+  bool get isDraft => AppStatuses.isDraft(status);
+
+  /// Trạng thái lưu trữ ('LuuTru' / 'Archived')
+  bool get isArchived {
+    final s = status?.toLowerCase();
+    return s == 'luutru' || s == 'archived';
   }
 
   bool get isEngineer {
     final lower = degreeType.toLowerCase();
-    if (lower.contains('kỹ sư')) {
-      return true;
-    }
-    if (lower.contains('engineer')) {
-      return true;
-    }
-    return false;
+    return lower.contains('kỹ sư') || lower.contains('engineer') || lower.contains('kysu');
   }
 
   String get degreeBadgeText {

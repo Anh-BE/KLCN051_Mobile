@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../../core/localization/app_language_service.dart';
 import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/widgets/app_toast.dart';
 import '../../../../../core/widgets/huit_loading.dart';
 import '../../logic/student_group_service.dart';
 import '../../model/student_group_model.dart';
@@ -89,12 +91,9 @@ class _InviteStudentDialogState extends State<InviteStudentDialog> {
     } else {
       if (_invitedStudentKeys.length >= _maxInvites) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Bạn chỉ được gửi lời mời tối đa 5 lần!'),
-              backgroundColor: Color(0xFFEF4444),
-              behavior: SnackBarBehavior.floating,
-            ),
+          AppToast.showWarning(
+            context,
+            'Bạn chỉ được gửi lời mời tối đa 5 lần!',
           );
         }
         return;
@@ -111,22 +110,16 @@ class _InviteStudentDialogState extends State<InviteStudentDialog> {
           });
           widget.onInvited();
         } else if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Không thể gửi lời mời. Vui lòng kiểm tra lại!'),
-              backgroundColor: Color(0xFFEF4444),
-              behavior: SnackBarBehavior.floating,
-            ),
+          AppToast.showError(
+            context,
+            'Không thể gửi lời mời. Vui lòng kiểm tra lại!',
           );
         }
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(e.toString().replaceAll('Exception: ', '')),
-              backgroundColor: const Color(0xFFEF4444),
-              behavior: SnackBarBehavior.floating,
-            ),
+          AppToast.showError(
+            context,
+            e.toString().replaceAll('Exception: ', ''),
           );
         }
       }
@@ -198,6 +191,10 @@ class _InviteStudentDialogState extends State<InviteStudentDialog> {
               ),
               child: TextField(
                 controller: _searchController,
+                keyboardType: TextInputType.visiblePassword,
+                autocorrect: false,
+                enableSuggestions: false,
+                onTap: () => SystemChannels.textInput.invokeMethod('TextInput.show'),
                 onChanged: (_) => _search(),
                 style: TextStyle(fontSize: 13, color: _colors.textPrimary),
                 decoration: InputDecoration(

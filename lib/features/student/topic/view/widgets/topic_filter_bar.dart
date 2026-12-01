@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../../core/theme/app_theme.dart';
 
 /// Thanh công cụ tìm kiếm và lọc đề tài theo giảng viên, hướng nghiên cứu và trạng thái
@@ -72,6 +73,10 @@ class TopicFilterBar extends StatelessWidget {
             ),
             child: TextField(
               controller: searchController,
+              keyboardType: TextInputType.visiblePassword,
+              autocorrect: false,
+              enableSuggestions: false,
+              onTap: () => SystemChannels.textInput.invokeMethod('TextInput.show'),
               onChanged: onSearchChanged,
               style: TextStyle(fontSize: 14, color: textPrimary),
               decoration: InputDecoration(

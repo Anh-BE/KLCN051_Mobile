@@ -197,7 +197,7 @@ class _ProfileViewState extends State<ProfileView> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'MSSV: ${user.identifierCode}',
+                  user.isStudent ? 'MSSV: ${user.identifierCode}' : 'Mã số: ${user.identifierCode}',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.88),
                     fontSize: 13,

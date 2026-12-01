@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../../../core/constants/app_statuses.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/huit_loading.dart';
 import '../../../auth/model/user_model.dart';
@@ -269,6 +271,10 @@ class _LecturerTopicListScreenState extends State<LecturerTopicListScreen> {
             ),
             child: TextField(
               controller: _searchController,
+              keyboardType: TextInputType.visiblePassword,
+              autocorrect: false,
+              enableSuggestions: false,
+              onTap: () => SystemChannels.textInput.invokeMethod('TextInput.show'),
               onChanged: (_) => _applyFilter(),
               style: TextStyle(fontSize: 13.5, color: colors.textPrimary),
               decoration: InputDecoration(
@@ -530,8 +536,7 @@ class _LecturerTopicListScreenState extends State<LecturerTopicListScreen> {
   }
 
   (Color, Color, String, IconData) _getThesisStatusMeta(String rawStatus) {
-    final st = rawStatus.toLowerCase().trim();
-    if (st == 'approved' || st == 'daduyet' || st == 'da_duyet' || st == 'active') {
+    if (AppStatuses.isApproved(rawStatus)) {
       return (
         const Color(0xFFD1FAE5),
         const Color(0xFF065F46),
@@ -539,7 +544,15 @@ class _LecturerTopicListScreenState extends State<LecturerTopicListScreen> {
         Icons.check_circle_rounded,
       );
     }
-    if (st.contains('reject') || st.contains('revision') || st.contains('tuchoi') || st.contains('tu_choi') || st.contains('cancel') || st.contains('khongduyet')) {
+    if (AppStatuses.isNeedsRevision(rawStatus)) {
+      return (
+        const Color(0xFFFEF3C7),
+        const Color(0xFFD97706),
+        'YÊU CẦU CHỈNH SỬA',
+        Icons.edit_note_rounded,
+      );
+    }
+    if (AppStatuses.isRejected(rawStatus) || AppStatuses.isCancelled(rawStatus)) {
       return (
         const Color(0xFFFEE2E2),
         const Color(0xFF991B1B),
@@ -558,9 +571,9 @@ class _LecturerTopicListScreenState extends State<LecturerTopicListScreen> {
   bool _isStatusMatch(String rawStatus, String filterKey) {
     if (filterKey == 'all') return true;
     final meta = _getThesisStatusMeta(rawStatus);
-    if (filterKey == 'Approved') return meta.$3 == 'ĐÃ DUYỆT';
-    if (filterKey == 'Pending') return meta.$3 == 'CHỜ DUYỆT';
-    if (filterKey == 'Rejected') return meta.$3 == 'TỪ CHỐI';
+    if (filterKey == 'Approved' || filterKey == 'DaDuyet') return meta.$3 == 'ĐÃ DUYỆT';
+    if (filterKey == 'Pending' || filterKey == 'ChoPheDuyet') return meta.$3 == 'CHỜ DUYỆT';
+    if (filterKey == 'Rejected' || filterKey == 'TuChoi') return meta.$3 == 'TỪ CHỐI' || meta.$3 == 'YÊU CẦU CHỈNH SỬA';
     return true;
   }
 
@@ -1573,8 +1586,12 @@ class _ThesisDetailBottomSheetState extends State<_ThesisDetailBottomSheet> with
                       ),
                       if (m.role.isNotEmpty)
                         Text(
-                          m.role,
-                          style: TextStyle(fontSize: 12, color: colors.textSecondary),
+                          m.roleDisplayName,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: m.isLeader ? FontWeight.w600 : FontWeight.normal,
+                            color: m.isLeader ? const Color(0xFF0072E8) : colors.textSecondary,
+                          ),
                         ),
                     ],
                   ),

@@ -79,8 +79,24 @@ class ApiEndpoints {
   static String unsubmitProgressReport(int reportId) => '/ProgressReport/unsubmit/$reportId';
   static const String uploadReportFile = '/ProgressReport/upload';
 
-  // --- Nhập điểm phân công (Scoring) ---
+  // --- Nhập điểm phân công & Hội đồng bảo vệ (Scoring & Defense Committees) ---
   static const String scoringTheses = '/NhapDiem/Theses';
   static const String scoringObjectives = '/NhapDiem/Objectives';
   static const String saveScore = '/NhapDiem/Save';
+
+  static const String myDefenseCommittees = '/DefenseCommittees/my-committees';
+  static String defenseCommitteeDetail(int committeeId) =>
+      '/DefenseCommittees/$committeeId';
+  static String updateCommitteeStatus(int committeeId) =>
+      '/DefenseCommittees/$committeeId/status';
+  static String updateScheduleGradingStatus(int scheduleId) =>
+      '/DefenseCommittees/schedules/$scheduleId/grading-status';
+  static String thesisRubric(int thesisId) =>
+      '/DefenseCommittees/theses/$thesisId/rubric';
+  static String thesisMyScores(int thesisId) =>
+      '/DefenseCommittees/theses/$thesisId/my-scores';
+  static String thesisSubmitScores(int thesisId) =>
+      '/DefenseCommittees/theses/$thesisId/submit-scores';
+  static String thesisSummaryScores(int thesisId) =>
+      '/DefenseCommittees/theses/$thesisId/summary-scores';
 }

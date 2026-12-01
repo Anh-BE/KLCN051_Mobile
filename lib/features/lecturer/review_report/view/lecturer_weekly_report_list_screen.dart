@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/huit_loading.dart';
 import '../../../auth/model/user_model.dart';
@@ -231,6 +232,10 @@ class _LecturerWeeklyReportListScreenState extends State<LecturerWeeklyReportLis
         ),
         child: TextField(
           controller: _searchController,
+          keyboardType: TextInputType.visiblePassword,
+          autocorrect: false,
+          enableSuggestions: false,
+          onTap: () => SystemChannels.textInput.invokeMethod('TextInput.show'),
           onChanged: (_) => setState(() => _applyFilters()),
           style: TextStyle(fontSize: 13, color: colors.textPrimary),
           decoration: InputDecoration(
@@ -409,7 +414,7 @@ class _LecturerWeeklyReportListScreenState extends State<LecturerWeeklyReportLis
                           ...members.asMap().entries.map((entry) {
                             final idx = entry.key;
                             final m = entry.value;
-                            final bool isLeader = m.role.toLowerCase() == 'leader' || idx == 0;
+                            final bool isLeader = m.isLeader || idx == 0;
 
                             return Padding(
                               padding: EdgeInsets.only(bottom: idx == members.length - 1 ? 0 : 8),

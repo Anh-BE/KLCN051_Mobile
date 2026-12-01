@@ -1,6 +1,7 @@
 import 'package:bottom_picker/bottom_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/constants/app_statuses.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/huit_loading.dart';
@@ -785,7 +786,7 @@ class _LecturerWeeklyTimelineScreenState extends State<LecturerWeeklyTimelineScr
           ? (colors.isDark ? const Color(0xFF064E3B) : const Color(0xFFD1FAE5))
           : (colors.isDark ? const Color(0xFF451A1A) : const Color(0xFFFEE2E2));
     } else if (item.isSubmitted) {
-      final isTurnedIn = item.submissionStatus.toLowerCase() != 'late' && item.submissionStatus.toLowerCase() != 'lateturnedin';
+      final isTurnedIn = !AppStatuses.isLate(item.submissionStatus);
       statusText = isTurnedIn ? 'Đã nộp bài' : 'Nộp muộn';
       statusColor = isTurnedIn ? const Color(0xFF0284C7) : const Color(0xFFF59E0B);
       statusBg = isTurnedIn

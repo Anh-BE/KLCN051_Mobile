@@ -33,6 +33,10 @@ class AppStrings {
       'role_student': 'Sinh viên',
       'role_lecturer': 'Giảng viên',
       'role_manager': 'Quản lý',
+      'role_head_of_department': 'Trưởng Bộ Môn',
+      'role_dean': 'Ban Chủ Nhiệm Khoa',
+      'role_admin': 'Quản trị hệ thống',
+      'role_academic_affairs': 'Giáo vụ khoa',
 
       // Schedule Screen
       'schedule_title': 'Lịch tiến độ khóa luận',
@@ -153,6 +157,10 @@ class AppStrings {
       'role_student': 'Student',
       'role_lecturer': 'Lecturer',
       'role_manager': 'Manager',
+      'role_head_of_department': 'Head of Department',
+      'role_dean': 'Dean',
+      'role_admin': 'System Administrator',
+      'role_academic_affairs': 'Academic Affairs',
 
       // Schedule Screen
       'schedule_title': 'Thesis Progress Schedule',

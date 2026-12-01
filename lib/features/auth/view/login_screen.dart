@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../core/localization/app_language_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_theme_service.dart';
@@ -18,6 +19,8 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final FocusNode _usernameFocusNode = FocusNode();
+  final FocusNode _passwordFocusNode = FocusNode();
   bool _rememberMe = true;
   bool _obscurePassword = true;
   bool _isLoading = false;
@@ -30,6 +33,15 @@ class _LoginScreenState extends State<LoginScreen> {
   void initState() {
     super.initState();
     _loadSavedData();
+  }
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _passwordController.dispose();
+    _usernameFocusNode.dispose();
+    _passwordFocusNode.dispose();
+    super.dispose();
   }
 
   Future<void> _loadSavedData() async {
@@ -352,7 +364,19 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                     child: TextField(
                                       controller: _usernameController,
+                                      focusNode: _usernameFocusNode,
+                                      keyboardType: TextInputType.visiblePassword,
+                                      autocorrect: false,
+                                      enableSuggestions: false,
                                       textInputAction: TextInputAction.next,
+                                      onTap: () {
+                                        _usernameFocusNode.requestFocus();
+                                        SystemChannels.textInput.invokeMethod('TextInput.show');
+                                      },
+                                      onSubmitted: (_) {
+                                        _passwordFocusNode.requestFocus();
+                                        SystemChannels.textInput.invokeMethod('TextInput.show');
+                                      },
                                       style: TextStyle(fontSize: 15, color: _colors.textPrimary),
                                       decoration: InputDecoration(
                                         hintText: tr('username_hint'),
@@ -374,8 +398,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                     child: TextField(
                                       controller: _passwordController,
+                                      focusNode: _passwordFocusNode,
                                       obscureText: _obscurePassword,
+                                      keyboardType: TextInputType.visiblePassword,
                                       textInputAction: TextInputAction.done,
+                                      onTap: () {
+                                        _passwordFocusNode.requestFocus();
+                                        SystemChannels.textInput.invokeMethod('TextInput.show');
+                                      },
                                       onSubmitted: (_) => _handleLogin(),
                                       style: TextStyle(fontSize: 15, color: _colors.textPrimary),
                                       decoration: InputDecoration(

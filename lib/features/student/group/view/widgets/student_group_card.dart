@@ -99,13 +99,6 @@ class StudentGroupCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 _buildInfoRow(
                   colors: colors,
-                  icon: Icons.phone_android_rounded,
-                  label: tr('group_contact'),
-                  value: group.leaderPhone,
-                ),
-                const SizedBox(height: 10),
-                _buildInfoRow(
-                  colors: colors,
                   icon: Icons.school_rounded,
                   label: tr('group_major'),
                   value: group.major,

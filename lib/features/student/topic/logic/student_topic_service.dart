@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../../../../core/constants/api_endpoints.dart';
+import '../../../../core/constants/app_statuses.dart';
 import '../../../../core/utils/storage_service.dart';
 import '../../../auth/model/user_model.dart';
 import '../../group/logic/student_group_service.dart';
@@ -29,6 +30,8 @@ class StudentTopicService {
     try {
       final token = await StorageService.getToken();
       final pId = periodId ?? await StudentGroupService().getCurrentPeriodId();
+      final period = await StudentGroupService().getPeriodDetails(pId);
+      final periodMaxStudents = period?.maxStudentsPerGroup;
       final url = Uri.parse('${ApiEndpoints.baseUrl}${ApiEndpoints.theses}?periodId=$pId');
 
       final response = await http.get(
@@ -45,23 +48,23 @@ class StudentTopicService {
         final dynamic decoded = jsonDecode(utf8Body);
         if (decoded is List) {
           topics = decoded
-              .map((item) => ThesisTopicModel.fromJson(item as Map<String, dynamic>))
+              .map((item) => ThesisTopicModel.fromJson(
+                    item as Map<String, dynamic>,
+                    periodMaxStudents: periodMaxStudents,
+                  ))
               .where((t) {
-                final st = t.status.trim().toLowerCase();
-                // Bỏ qua các đề tài chưa duyệt (chờ duyệt hoặc bị từ chối)
-                if (st.contains('pending') ||
-                    st.contains('reject') ||
-                    st.contains('chờ') ||
-                    st.contains('từ chối')) {
+                // Bỏ qua các đề tài chưa duyệt hoặc bị từ chối
+                if (AppStatuses.isPending(t.status) ||
+                    AppStatuses.isRejected(t.status) ||
+                    AppStatuses.isNeedsRevision(t.status) ||
+                    AppStatuses.isDraft(t.status)) {
                   return false;
                 }
-                // Chỉ lấy các đề tài đã được duyệt
-                return st == 'approved' ||
-                    st == 'open' ||
-                    st == 'assigned' ||
-                    st.contains('approved') ||
-                    st == 'đã duyệt' ||
-                    st == 'daduyet';
+                // Chỉ lấy các đề tài đã được duyệt hoặc đang mở
+                return AppStatuses.isApproved(t.status) ||
+                    AppStatuses.isOpen(t.status) ||
+                    t.status.trim().toLowerCase() == 'assigned' ||
+                    t.status.trim().toLowerCase() == 'daphancong';
               })
               .toList();
         }

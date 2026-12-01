@@ -74,7 +74,7 @@ class StudentTopicCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Hàng 1: Mã đề tài (trái) + Đã duyệt & Nút trạng thái nhóm (phải)
+                // Hàng 1: Mã đề tài (trái) + Trạng thái nhóm (phải)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -88,77 +88,43 @@ class StudentTopicCard extends StatelessWidget {
                         letterSpacing: 0.2,
                       ),
                     ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Badge "ĐÃ DUYỆT"
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
-                          decoration: BoxDecoration(
-                            color: colors.isDark ? const Color(0xFF143022) : const Color(0xFFD1FAE5),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.check_circle_rounded,
-                                size: 12,
-                                color: colors.isDark ? const Color(0xFF4ADE80) : const Color(0xFF065F46),
-                              ),
-                              const SizedBox(width: 3.5),
-                              Text(
-                                'ĐÃ DUYỆT',
-                                style: TextStyle(
-                                  color: colors.isDark ? const Color(0xFF4ADE80) : const Color(0xFF065F46),
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ],
-                          ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                      decoration: BoxDecoration(
+                        color: hasGroup
+                            ? (colors.isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF))
+                            : (colors.isDark ? const Color(0xFF1E222A) : const Color(0xFFF1F5F9)),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: hasGroup
+                              ? (colors.isDark ? const Color(0xFF3B82F6) : const Color(0xFFBFDBFE))
+                              : (colors.isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1)),
+                          width: 1,
                         ),
-                        const SizedBox(width: 6),
-                        // Nút/Badge "Có nhóm" hoặc "Chưa có nhóm"
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
-                          decoration: BoxDecoration(
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            hasGroup ? Icons.groups_rounded : Icons.group_off_outlined,
+                            size: 12.5,
                             color: hasGroup
-                                ? (colors.isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF))
-                                : (colors.isDark ? const Color(0xFF1E222A) : const Color(0xFFF1F5F9)),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
+                                ? (colors.isDark ? const Color(0xFF60A5FA) : const Color(0xFF0072E8))
+                                : textSecondary,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            hasGroup ? 'Đã có nhóm' : 'Chưa có nhóm',
+                            style: TextStyle(
                               color: hasGroup
-                                  ? (colors.isDark ? const Color(0xFF3B82F6) : const Color(0xFFBFDBFE))
-                                  : (colors.isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1)),
-                              width: 1,
+                                  ? (colors.isDark ? const Color(0xFF60A5FA) : const Color(0xFF0072E8))
+                                  : textSecondary,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11,
                             ),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                hasGroup ? Icons.groups_rounded : Icons.group_off_outlined,
-                                size: 12.5,
-                                color: hasGroup
-                                    ? (colors.isDark ? const Color(0xFF60A5FA) : const Color(0xFF0072E8))
-                                    : textSecondary,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                hasGroup ? 'Có nhóm' : 'Chưa có nhóm',
-                                style: TextStyle(
-                                  color: hasGroup
-                                      ? (colors.isDark ? const Color(0xFF60A5FA) : const Color(0xFF0072E8))
-                                      : textSecondary,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),

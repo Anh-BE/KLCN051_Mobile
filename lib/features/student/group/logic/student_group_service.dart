@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../../../../core/constants/api_endpoints.dart';
+import '../../../../core/constants/app_statuses.dart';
 import '../../../../core/utils/storage_service.dart';
 import '../../../auth/model/user_model.dart';
 import '../../model/registration_period_model.dart';
@@ -62,6 +63,34 @@ class StudentGroupService {
     }
 
     return [];
+  }
+
+  // Lấy chi tiết thông tin đợt theo ID (ưu tiên cache hoặc gọi GET /api/RegistrationPeriods/$periodId)
+  Future<RegistrationPeriodModel?> getPeriodDetails(int periodId) async {
+    if (_cachedMyPeriods != null && _cachedMyPeriods!.isNotEmpty) {
+      final found = _cachedMyPeriods!.where((p) => p.periodId == periodId).firstOrNull;
+      if (found != null && found.maxStudentsPerGroup != null) return found;
+    }
+
+    try {
+      final headers = await _getHeaders();
+      final res = await http
+          .get(
+            Uri.parse('${ApiEndpoints.baseUrl}${ApiEndpoints.registrationPeriods}/$periodId'),
+            headers: headers,
+          )
+          .timeout(const Duration(seconds: 4));
+
+      if (res.statusCode == 200) {
+        final dynamic decoded = jsonDecode(utf8.decode(res.bodyBytes));
+        if (decoded is Map<String, dynamic>) {
+          return RegistrationPeriodModel.fromJson(decoded);
+        }
+      }
+    } catch (e) {
+      debugPrint('StudentGroupService: getPeriodDetails error: $e');
+    }
+    return null;
   }
 
   // Chuyển đổi đợt làm việc
@@ -140,7 +169,8 @@ class StudentGroupService {
         if (decoded is List && decoded.isNotEmpty) {
           final active = decoded.firstWhere(
             (p) {
-              return p['status'] != 'Completed';
+              final st = (p['status'] ?? p['Status'] ?? p['trangThai'] ?? p['TrangThai'])?.toString();
+              return !AppStatuses.isCompleted(st);
             },
             orElse: () {
               return decoded.first;
@@ -199,8 +229,8 @@ class StudentGroupService {
   // 3. Tạo nhóm mới (POST /api/ChucNangCuaSinhvien/Create)
   Future<StudentGroupModel> createGroup({
     required String name,
-    required String major,
-    required String phone,
+    String major = '',
+    String phone = '',
     required UserModel user,
   }) async {
     try {

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../../../../core/constants/api_endpoints.dart';
+import '../../../../core/constants/app_statuses.dart';
 import '../../../../core/utils/storage_service.dart';
 import '../../topic/model/lecturer_thesis_model.dart';
 import '../model/weekly_report_model.dart';
@@ -31,8 +32,8 @@ class WeeklyReportService {
           final List<Map<String, dynamic>> list = [];
           for (final item in raw) {
             if (item != null && item is Map) {
-              final status = (item['status'] ?? item['Status'])?.toString();
-              if (status != 'Draft') {
+              final status = (item['status'] ?? item['Status'] ?? item['trangThai'] ?? item['TrangThai'])?.toString();
+              if (!AppStatuses.isDraft(status)) {
                 final pId = item['periodId'] ?? item['PeriodId'];
                 final pName = item['periodName'] ?? item['PeriodName'] ?? 'Đợt khóa luận';
                 if (pId != null) {
@@ -80,7 +81,7 @@ class WeeklyReportService {
           'Content-Type': 'application/json',
           if (token != null) 'Authorization': 'Bearer $token',
         },
-      ).timeout(const Duration(seconds: 8));
+      ).timeout(const Duration(seconds: 25));
 
       if (response.statusCode == 200) {
         final dynamic raw = jsonDecode(utf8.decode(response.bodyBytes));

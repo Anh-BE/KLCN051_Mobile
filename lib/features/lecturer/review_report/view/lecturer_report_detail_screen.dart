@@ -95,7 +95,7 @@ class _LecturerReportDetailScreenState extends State<LecturerReportDetailScreen>
       supervisorFeedback: feedbackText,
       supervisorScore: score,
       isPassed: _isPassed,
-      submissionStatus: _isPassed ? 'Approved' : 'NeedsRevision',
+      submissionStatus: _isPassed ? 'Dat' : 'CanChinhSua',
     );
 
     final res = await _service.submitFeedback(req);
@@ -953,6 +953,10 @@ class _LecturerReportDetailScreenState extends State<LecturerReportDetailScreen>
             child: TextField(
               controller: _feedbackController,
               maxLines: 4,
+              keyboardType: TextInputType.visiblePassword,
+              autocorrect: false,
+              enableSuggestions: false,
+              onTap: () => SystemChannels.textInput.invokeMethod('TextInput.show'),
               style: TextStyle(fontSize: 13, color: colors.textPrimary),
               decoration: InputDecoration(
                 hintText: 'Nhập góp ý, hướng dẫn điều chỉnh hoặc dặn dò cho nhóm sinh viên...',

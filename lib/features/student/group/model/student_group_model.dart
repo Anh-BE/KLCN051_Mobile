@@ -1,4 +1,5 @@
 import '../../../auth/model/user_model.dart';
+import '../../../../core/constants/app_statuses.dart';
 
 const Map<String, String> _knownStudentCodes = {
   'nguyễn gia huy': '2001230017',
@@ -47,25 +48,41 @@ class GroupMemberModel {
     this.avatarUrl,
   });
 
-  bool get isLeader => role.toLowerCase() == 'leader' || role.toLowerCase().contains('trưởng');
+  bool get isLeader =>
+      role.toLowerCase() == 'leader' ||
+      role.toLowerCase() == 'truongnhom' ||
+      role.toLowerCase().contains('trưởng');
 
   factory GroupMemberModel.fromJson(Map<String, dynamic> json) {
-    final rawRole = (json['role'] ?? 'member').toString();
-    final isLead = rawRole.toLowerCase() == 'leader' || rawRole.toLowerCase().contains('trưởng');
-    final name = (json['fullName'] ?? json['name'] ?? '').toString();
-    var sCode = (json['studentCode'] ?? json['StudentCode'] ?? json['identifierCode'] ?? json['IdentifierCode'] ?? json['mssv'] ?? json['MSSV'] ?? json['code'] ?? '').toString();
+    final rawRole = (json['role'] ?? json['Role'] ?? json['vaiTro'] ?? json['VaiTro'] ?? 'member').toString();
+    final isLead = rawRole.toLowerCase() == 'leader' ||
+        rawRole.toLowerCase() == 'truongnhom' ||
+        rawRole.toLowerCase().contains('trưởng');
+    final name = (json['fullName'] ?? json['FullName'] ?? json['hoTen'] ?? json['name'] ?? '').toString();
+    var sCode = (json['studentCode'] ??
+            json['StudentCode'] ??
+            json['maSinhVien'] ??
+            json['mssv'] ??
+            json['MSSV'] ??
+            json['identifierCode'] ??
+            json['IdentifierCode'] ??
+            json['code'] ??
+            '')
+        .toString();
     if (sCode.isEmpty || sCode == '0' || sCode == 'null') {
       sCode = getStudentCodeForName(name);
     }
 
+    final rawId = json['id'] ?? json['studentId'] ?? json['maSinhVien'] ?? json['maNguoiDung'] ?? sCode;
+
     return GroupMemberModel(
-      id: json['id']?.toString() ?? json['studentId']?.toString() ?? sCode,
+      id: rawId?.toString() ?? sCode,
       fullName: name,
       studentCode: sCode,
       role: isLead ? 'leader' : 'member',
       email: json['email'] ?? json['Email'],
-      phone: json['phone'] ?? json['phoneNumber'] ?? json['PhoneNumber'],
-      avatarUrl: json['avatarUrl'],
+      phone: json['phone'] ?? json['Phone'] ?? json['phoneNumber'] ?? json['PhoneNumber'] ?? json['soDienThoai'],
+      avatarUrl: json['avatarUrl'] ?? json['anhDaiDien'],
     );
   }
 
@@ -102,29 +119,34 @@ class GroupRequestModel {
     this.note,
     this.requestType = 'StudentJoinRequest',
     required this.createdAt,
-    this.status = 'pending',
+    this.status = AppStatuses.choPheDuyet,
   });
 
-  bool get isPending => status.toLowerCase() == 'pending';
+  bool get isPending => AppStatuses.isPending(status);
+  bool get isApproved => AppStatuses.isApproved(status) || AppStatuses.isAccepted(status);
+  bool get isRejected => AppStatuses.isRejected(status);
+  bool get isCancelled => AppStatuses.isCancelled(status);
   bool get isJoinRequest =>
       requestType.toLowerCase().contains('join') ||
       requestType == 'StudentJoinRequest' ||
+      requestType.toLowerCase().contains('xin') ||
       requestType.isEmpty;
   bool get isInvite =>
       requestType.toLowerCase().contains('invite') ||
-      requestType == 'LeaderInvite';
+      requestType == 'LeaderInvite' ||
+      requestType.toLowerCase().contains('moi');
 
   factory GroupRequestModel.fromJson(Map<String, dynamic> json) {
-    final rawStatus = (json['status'] ?? json['Status'] ?? 'pending').toString().toLowerCase();
-    final reqId = (json['requestId'] ?? json['RequestId'] ?? json['id'] ?? json['Id'])?.toString() ?? '';
-    final stdId = (json['studentId'] ?? json['StudentId'] ?? json['id'] ?? json['Id'])?.toString() ?? '';
-    final sName = (json['fullName'] ?? json['FullName'] ?? json['studentName'] ?? json['StudentName'] ?? '').toString();
-    final sCode = (json['studentCode'] ?? json['StudentCode'] ?? stdId).toString();
-    final sPhone = (json['studentPhone'] ?? json['StudentPhone'] ?? json['phoneNumber'] ?? json['PhoneNumber'] ?? json['phone'] ?? json['Phone'] ?? '').toString();
-    final sMajor = (json['major'] ?? json['Major'] ?? 'Công nghệ thông tin').toString();
-    final rType = (json['requestType'] ?? json['RequestType'] ?? 'StudentJoinRequest').toString();
+    final rawStatus = (json['status'] ?? json['Status'] ?? json['trangThai'] ?? json['TrangThai'] ?? AppStatuses.choPheDuyet).toString();
+    final reqId = (json['requestId'] ?? json['RequestId'] ?? json['maYeuCau'] ?? json['id'] ?? json['Id'])?.toString() ?? '';
+    final stdId = (json['studentId'] ?? json['StudentId'] ?? json['maSinhVien'] ?? json['maNguoiDung'] ?? json['id'] ?? json['Id'])?.toString() ?? '';
+    final sName = (json['fullName'] ?? json['FullName'] ?? json['hoTen'] ?? json['studentName'] ?? json['StudentName'] ?? '').toString();
+    final sCode = (json['studentCode'] ?? json['StudentCode'] ?? json['mssv'] ?? json['maSinhVien'] ?? stdId).toString();
+    final sPhone = (json['studentPhone'] ?? json['StudentPhone'] ?? json['soDienThoai'] ?? json['phoneNumber'] ?? json['PhoneNumber'] ?? json['phone'] ?? json['Phone'] ?? '').toString();
+    final sMajor = (json['major'] ?? json['Major'] ?? json['tenNganh'] ?? 'Công nghệ thông tin').toString();
+    final rType = (json['requestType'] ?? json['RequestType'] ?? json['loaiYeuCau'] ?? 'StudentJoinRequest').toString();
 
-    final rawNote = json['note'] ?? json['Note'];
+    final rawNote = json['note'] ?? json['Note'] ?? json['ghiChu'];
     String? cleanNote;
     if (rawNote != null && rawNote.toString().isNotEmpty) {
       final s = rawNote.toString();
@@ -133,7 +155,7 @@ class GroupRequestModel {
       }
     }
 
-    final rawCreated = (json['createdAt'] ?? json['CreatedAt'] ?? 'Hôm nay').toString();
+    final rawCreated = (json['createdAt'] ?? json['CreatedAt'] ?? json['ngayTao'] ?? 'Hôm nay').toString();
 
     return GroupRequestModel(
       id: reqId,
@@ -145,11 +167,11 @@ class GroupRequestModel {
       note: cleanNote,
       requestType: rType,
       createdAt: rawCreated,
-      status: rawStatus == 'accepted' || rawStatus == 'approved'
-          ? 'approved'
-          : rawStatus == 'rejected'
-              ? 'rejected'
-              : 'pending',
+      status: AppStatuses.isApproved(rawStatus) || AppStatuses.isAccepted(rawStatus)
+          ? AppStatuses.daDuyet
+          : (AppStatuses.isRejected(rawStatus)
+              ? AppStatuses.tuChoi
+              : (AppStatuses.isCancelled(rawStatus) ? AppStatuses.daHuy : AppStatuses.choPheDuyet)),
     );
   }
 
@@ -185,17 +207,19 @@ class StudentInvitationModel {
   });
 
   factory StudentInvitationModel.fromJson(Map<String, dynamic> json) {
+    final rawReqId = json['requestId'] ?? json['RequestId'] ?? json['maYeuCau'] ?? json['id'] ?? 0;
+    final rawGId = json['groupId'] ?? json['GroupId'] ?? json['maNhom'] ?? 0;
     return StudentInvitationModel(
-      requestId: json['requestId'] is int
-          ? json['requestId']
-          : int.tryParse(json['requestId']?.toString() ?? '0') ?? 0,
-      groupId: json['groupId'] is int
-          ? json['groupId']
-          : int.tryParse(json['groupId']?.toString() ?? '0') ?? 0,
-      groupName: json['groupName'] ?? '',
-      leaderName: (json['leaderName'] ?? json['LeaderName'] ?? 'Nhóm trưởng').toString(),
-      leaderCode: (json['leaderCode'] ?? json['LeaderCode'] ?? '').toString(),
-      createdAt: json['createdAt']?.toString() ?? '',
+      requestId: rawReqId is int
+          ? rawReqId
+          : int.tryParse(rawReqId?.toString() ?? '0') ?? 0,
+      groupId: rawGId is int
+          ? rawGId
+          : int.tryParse(rawGId?.toString() ?? '0') ?? 0,
+      groupName: (json['groupName'] ?? json['GroupName'] ?? json['tenNhom'] ?? '').toString(),
+      leaderName: (json['leaderName'] ?? json['LeaderName'] ?? json['tenTruongNhom'] ?? 'Nhóm trưởng').toString(),
+      leaderCode: (json['leaderCode'] ?? json['LeaderCode'] ?? json['mssvTruongNhom'] ?? '').toString(),
+      createdAt: (json['createdAt'] ?? json['CreatedAt'] ?? json['ngayTao'] ?? '').toString(),
     );
   }
 }
@@ -288,13 +312,32 @@ class StudentGroupModel {
     this.requests = const [],
   });
 
+  bool get isLocked =>
+      status.toLowerCase() == 'dakhoa' ||
+      status.toLowerCase() == 'closed' ||
+      status.toLowerCase() == 'locked' ||
+      status.toLowerCase() == 'dagiaitan';
+
   bool get isRecruiting =>
+      !isLocked &&
       (status.toLowerCase() == 'recruiting' ||
           status.toLowerCase() == 'forming' ||
-          status.toLowerCase() == 'pending') &&
+          status.toLowerCase() == 'dangtuyen' ||
+          status.toLowerCase() == 'dangmo' ||
+          status.toLowerCase() == 'open' ||
+          status.toLowerCase() == 'chopheduyet' ||
+          status.toLowerCase() == 'bannhap' ||
+          AppStatuses.isOpen(status) ||
+          AppStatuses.isPending(status) ||
+          AppStatuses.isDraft(status)) &&
       currentMembers < maxMembers;
 
-  bool get isFull => currentMembers >= maxMembers || status.toLowerCase() == 'full';
+  bool get isFull =>
+      currentMembers >= maxMembers ||
+      isLocked ||
+      status.toLowerCase() == 'full' ||
+      status.toLowerCase() == 'dadu' ||
+      status.toLowerCase() == 'đã đủ';
 
   bool get hasRegisteredTopic =>
       (topicName != null && topicName!.trim().isNotEmpty) ||
@@ -382,25 +425,26 @@ class StudentGroupModel {
     }
     foundLeader ??= memberList.firstOrNull;
 
-    final gId = (json['id'] ?? json['Id'] ?? json['groupId'] ?? json['GroupId'] ?? '').toString();
-    final gCode = json['code'] ?? json['Code'] ?? 'N${gId.padLeft(2, '0')}';
-    final gName = (json['name'] ?? json['Name'] ?? json['groupName'] ?? json['GroupName'] ?? '').toString();
-    final rawStatus = (json['status'] ?? json['Status'] ?? 'recruiting').toString();
-    final rawLeader = (json['leaderName'] ?? json['LeaderName'] ?? json['leader'] ?? json['Leader'] ?? foundLeader?.fullName ?? '').toString();
-    final rawContact = (json['leaderEmail'] ?? json['LeaderEmail'] ?? json['contact'] ?? json['Contact'] ?? foundLeader?.email ?? '').toString();
-    final rawCount = json['currentMembers'] ?? json['CurrentMembers'] ?? json['memberCount'] ?? json['MemberCount'] ?? memberList.length;
+    final gId = (json['id'] ?? json['Id'] ?? json['groupId'] ?? json['GroupId'] ?? json['maNhom'] ?? '').toString();
+    final gCode = json['code'] ?? json['Code'] ?? json['maSoNhom'] ?? 'N${gId.padLeft(2, '0')}';
+    final gName = (json['name'] ?? json['Name'] ?? json['groupName'] ?? json['GroupName'] ?? json['tenNhom'] ?? '').toString();
+    final rawStatus = (json['status'] ?? json['Status'] ?? json['trangThai'] ?? json['TrangThai'] ?? 'recruiting').toString();
+    final rawLeader = (json['leaderName'] ?? json['LeaderName'] ?? json['tenTruongNhom'] ?? json['leader'] ?? json['Leader'] ?? foundLeader?.fullName ?? '').toString();
+    final rawContact = (json['leaderEmail'] ?? json['LeaderEmail'] ?? json['emailTruongNhom'] ?? json['contact'] ?? json['Contact'] ?? foundLeader?.email ?? '').toString();
+    final rawCount = json['currentMembers'] ?? json['CurrentMembers'] ?? json['soThanhVienHienTai'] ?? json['memberCount'] ?? json['MemberCount'] ?? memberList.length;
     final int count = rawCount is int ? rawCount : int.tryParse(rawCount.toString()) ?? memberList.length;
-    final rawMax = json['maxMembers'] ?? json['MaxMembers'] ?? 2;
+    final rawMax = json['maxMembers'] ?? json['MaxMembers'] ?? json['soThanhVienToiDa'] ?? 2;
     final int max = rawMax is int ? rawMax : int.tryParse(rawMax.toString()) ?? 2;
 
-    final regThesis = json['registeredThesis'] ?? json['RegisteredThesis'];
+    final regThesis = json['registeredThesis'] ?? json['RegisteredThesis'] ?? json['deTaiDangKy'];
     final tName = json['topicName'] ??
+        json['tenDeTai'] ??
         json['thesisName'] ??
         json['ThesisName'] ??
-        (regThesis != null ? (regThesis['thesisTitle'] ?? regThesis['ThesisTitle']) : null);
+        (regThesis != null ? (regThesis['thesisTitle'] ?? regThesis['ThesisTitle'] ?? regThesis['tenDeTai']) : null);
     final regThesisId = regThesis != null
-        ? (regThesis['thesisId'] ?? regThesis['ThesisId'])?.toString()
-        : (json['thesisId'] ?? json['ThesisId'])?.toString();
+        ? (regThesis['thesisId'] ?? regThesis['ThesisId'] ?? regThesis['maDeTai'])?.toString()
+        : (json['thesisId'] ?? json['ThesisId'] ?? json['maDeTai'])?.toString();
 
     return StudentGroupModel(
       id: gId,

@@ -80,8 +80,6 @@ class StudentGroupSummaryCard extends StatelessWidget {
           Divider(height: 16, thickness: 1.0, color: colors.cardBorder),
           _buildInfoRow(colors, tr('group_major'), group.major),
           Divider(height: 16, thickness: 1.0, color: colors.cardBorder),
-          _buildInfoRow(colors, tr('group_contact'), group.leaderPhone),
-          Divider(height: 16, thickness: 1.0, color: colors.cardBorder),
           _buildInfoRow(colors, tr('group_members'), '${group.currentMembers}/${group.maxMembers} thành viên'),
         ],
       ),

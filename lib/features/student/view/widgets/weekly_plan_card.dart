@@ -43,8 +43,8 @@ class WeeklyPlanCard extends StatelessWidget {
       statusBg = plan.report!.isPassed == true
           ? (colors.isDark ? const Color(0xFF064E3B) : const Color(0xFFD1FAE5))
           : (colors.isDark ? const Color(0xFF451A1A) : const Color(0xFFFEE2E2));
-    } else if (plan.report != null && plan.report!.submittedAt != null) {
-      final isTurnedIn = plan.report!.submissionStatus != 'Late' && plan.report!.submissionStatus != 'LateTurnedIn';
+    } else if (plan.report != null && (plan.report!.submittedAt != null || plan.report!.isSubmitted)) {
+      final isTurnedIn = !plan.report!.isLate;
       statusText = isTurnedIn ? 'Đã nộp bài' : 'Nộp muộn';
       statusColor = isTurnedIn ? const Color(0xFF0284C7) : const Color(0xFFF59E0B);
       statusBg = isTurnedIn

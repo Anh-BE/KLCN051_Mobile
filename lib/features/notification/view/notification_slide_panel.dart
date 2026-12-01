@@ -418,15 +418,15 @@ class _NotificationSlidePanelState extends State<NotificationSlidePanel>
       iconBg = const Color(0xFFECFDF5);
       iconColor = const Color(0xFF10B981);
       icon = Icons.check_circle_rounded;
-    } else if (type.contains('warning') || category.contains('thesis')) {
+    } else if (type.contains('warning') || category.contains('thesis') || category.contains('detai')) {
       iconBg = const Color(0xFFFFF7ED);
       iconColor = const Color(0xFFF97316);
       icon = Icons.assignment_turned_in_rounded;
-    } else if (category.contains('invite') || category.contains('group')) {
+    } else if (category.contains('invite') || category.contains('group') || category.contains('nhom') || category.contains('damoi')) {
       iconBg = const Color(0xFFF0FDF4);
       iconColor = const Color(0xFF059669);
       icon = Icons.group_add_rounded;
-    } else if (category.contains('report') || category.contains('progress')) {
+    } else if (category.contains('report') || category.contains('progress') || category.contains('baocao') || category.contains('tiendo')) {
       iconBg = const Color(0xFFEEF2FF);
       iconColor = const Color(0xFF4F46E5);
       icon = Icons.assessment_outlined;

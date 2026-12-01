@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../../../../core/constants/api_endpoints.dart';
+import '../../../../core/constants/app_statuses.dart';
 import '../../../../core/utils/storage_service.dart';
 import '../model/lecturer_thesis_model.dart';
 
@@ -30,8 +31,8 @@ class LecturerTopicService {
           final List<Map<String, dynamic>> list = [];
           for (final item in raw) {
             if (item != null && item is Map) {
-              final status = (item['status'] ?? item['Status'])?.toString();
-              if (status != 'Draft') {
+              final status = (item['status'] ?? item['Status'] ?? item['trangThai'] ?? item['TrangThai'])?.toString();
+              if (!AppStatuses.isDraft(status)) {
                 final pId = item['periodId'] ?? item['PeriodId'];
                 final pName = item['periodName'] ?? item['PeriodName'] ?? 'Đợt khóa luận';
                 if (pId != null) {
@@ -83,7 +84,7 @@ class LecturerTopicService {
           'Content-Type': 'application/json',
           if (token != null) 'Authorization': 'Bearer $token',
         },
-      ).timeout(const Duration(seconds: 8));
+      ).timeout(const Duration(seconds: 25));
 
       if (response.statusCode == 200) {
         final dynamic raw = jsonDecode(utf8.decode(response.bodyBytes));
@@ -108,17 +109,16 @@ class LecturerTopicService {
     // Lọc theo Status (Tất cả, Đã duyệt, Chờ duyệt, Từ chối)
     if (statusFilter != null && statusFilter != 'all') {
       result = result.where((t) {
-        final st = t.status.toLowerCase();
-        if (statusFilter == 'Approved') {
-          return st == 'approved' || st == 'daduyet';
+        if (statusFilter == 'Approved' || statusFilter == 'DaDuyet') {
+          return AppStatuses.isApproved(t.status);
         }
-        if (statusFilter == 'Pending') {
-          return st.contains('pending') || st.contains('wait') || st.contains('choduyet');
+        if (statusFilter == 'Pending' || statusFilter == 'ChoPheDuyet') {
+          return AppStatuses.isPending(t.status);
         }
-        if (statusFilter == 'Rejected') {
-          return st.contains('reject') || st.contains('revision') || st.contains('tuchoi');
+        if (statusFilter == 'Rejected' || statusFilter == 'TuChoi') {
+          return AppStatuses.isRejected(t.status) || AppStatuses.isNeedsRevision(t.status);
         }
-        return st == statusFilter.toLowerCase();
+        return t.status.toLowerCase() == statusFilter.toLowerCase();
       }).toList();
     }
 

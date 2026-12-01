@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../progress/logic/student_progress_service.dart';
@@ -295,6 +296,10 @@ class _SubmitReportSheetState extends State<SubmitReportSheet> {
             TextField(
               controller: _contentController,
               maxLines: 4,
+              keyboardType: TextInputType.visiblePassword,
+              autocorrect: false,
+              enableSuggestions: false,
+              onTap: () => SystemChannels.textInput.invokeMethod('TextInput.show'),
               style: TextStyle(fontSize: 14, color: colors.textPrimary),
               decoration: InputDecoration(
                 hintText: 'Nhập tóm tắt tiến độ, các công việc đã làm trong tuần...',
@@ -419,6 +424,10 @@ class _SubmitReportSheetState extends State<SubmitReportSheet> {
             const SizedBox(height: 6),
             TextField(
               controller: _fileUrlController,
+              keyboardType: TextInputType.visiblePassword,
+              autocorrect: false,
+              enableSuggestions: false,
+              onTap: () => SystemChannels.textInput.invokeMethod('TextInput.show'),
               style: TextStyle(fontSize: 13.5, color: colors.textPrimary),
               decoration: InputDecoration(
                 prefixIcon: Icon(Icons.link_rounded, size: 20, color: colors.textSecondary),

@@ -233,15 +233,15 @@ class _NotificationBottomSheetState extends State<NotificationBottomSheet> {
     final type = item.type;
     final category = item.category;
 
-    if (type.contains('success') || category.contains('accepted')) {
+    if (type.contains('success') || category.contains('accepted') || category.contains('dachapnhan') || category.contains('daduyet')) {
       iconBg = const Color(0xFFE8FDF4);
       iconColor = const Color(0xFF10B981);
       icon = Icons.check_circle_rounded;
-    } else if (type.contains('warning') || category.contains('thesis')) {
+    } else if (type.contains('warning') || category.contains('thesis') || category.contains('detai')) {
       iconBg = const Color(0xFFFFF7ED);
       iconColor = const Color(0xFFF97316);
       icon = Icons.assignment_turned_in_rounded;
-    } else if (category.contains('invite') || category.contains('group')) {
+    } else if (category.contains('invite') || category.contains('group') || category.contains('nhom') || category.contains('damoi')) {
       iconBg = const Color(0xFFF0FDF4);
       iconColor = const Color(0xFF059669);
       icon = Icons.group_add_rounded;

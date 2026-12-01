@@ -30,19 +30,28 @@ class AppNotification {
       return 0;
     }
 
+    final rawId = json['notificationId'] ?? json['maThongBao'] ?? json['id'];
+    final rawUserId = json['userId'] ?? json['maNguoiDung'];
+    final rawTitle = json['title'] ?? json['tieuDe'] ?? 'Thông báo';
+    final rawMessage = json['message'] ?? json['noiDung'] ?? '';
+    final rawType = (json['type'] ?? json['loai'] ?? 'info').toString().toLowerCase();
+    final rawCat = (json['category'] ?? json['danhMuc'] ?? 'general').toString().toLowerCase();
+    final rawIsRead = json['isRead'] == true || json['daDoc'] == true;
+    final rawCreated = json['createdAt'] ?? json['ngayTao'];
+
     return AppNotification(
-      notificationId: parseId(json['notificationId'] ?? json['id']),
-      userId: parseId(json['userId']),
-      title: json['title']?.toString() ?? 'Thông báo',
-      message: json['message']?.toString() ?? '',
-      type: json['type']?.toString().toLowerCase() ?? 'info',
-      category: json['category']?.toString().toLowerCase() ?? 'general',
-      actionUrl: json['actionUrl']?.toString(),
-      isRead: json['isRead'] == true,
-      createdAt: json['createdAt'] != null
-          ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
+      notificationId: parseId(rawId),
+      userId: parseId(rawUserId),
+      title: rawTitle.toString(),
+      message: rawMessage.toString(),
+      type: rawType,
+      category: rawCat,
+      actionUrl: (json['actionUrl'] ?? json['duongDan'])?.toString(),
+      isRead: rawIsRead,
+      createdAt: rawCreated != null
+          ? DateTime.tryParse(rawCreated.toString()) ?? DateTime.now()
           : DateTime.now(),
-      timeAgo: json['timeAgo']?.toString() ?? '',
+      timeAgo: (json['timeAgo'] ?? json['thoiGian'])?.toString() ?? '',
     );
   }
 
